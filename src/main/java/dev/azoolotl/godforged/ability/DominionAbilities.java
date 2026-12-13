@@ -30,7 +30,7 @@ public final class DominionAbilities {
             return false;
         }
         ServerWorld w = Compat.world(p);
-        Vec3d at = p.getPos();
+        Vec3d at = p.getEntityPos();
         Compat.lightning(w, at);
         Wave.spawn(w, at.add(0, 0.2, 0), ParticleTypes.SOUL_FIRE_FLAME, 6, 8, 0);
         Wave.spawn(w, at.add(0, 0.2, 0), ParticleTypes.WITCH, 4, 6, 2);
@@ -48,7 +48,7 @@ public final class DominionAbilities {
             return false;
         }
         ServerWorld w = Compat.world(p);
-        Vec3d at = p.getPos();
+        Vec3d at = p.getEntityPos();
         Compat.lightning(w, at);
         Wave.spawn(w, at.add(0, 0.2, 0), ParticleTypes.SCULK_SOUL, 8, 10, 0);
         Wave.spawn(w, at.add(0, 0.2, 0), ParticleTypes.SOUL_FIRE_FLAME, 5, 7, 3);

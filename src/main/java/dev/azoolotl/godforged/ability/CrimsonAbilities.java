@@ -77,9 +77,9 @@ public final class CrimsonAbilities {
                 GlideFx.set(p, true);        // elytra flight pose, shown client-side only (never the real gliding flag)
                 f.untouchableUntil = Flags.tick + DURATION + 20;
                 f.noFallUntil = Flags.tick + DURATION + 100;
-                Compat.lightning(w, p.getPos());
-                Wave.spawn(w, p.getPos().add(0, 0.2, 0), ParticleTypes.CRIMSON_SPORE, 6, 6, 0);
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.6f, 0.7f);
+                Compat.lightning(w, p.getEntityPos());
+                Wave.spawn(w, p.getEntityPos().add(0, 0.2, 0), ParticleTypes.CRIMSON_SPORE, 6, 6, 0);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.6f, 0.7f);
             }
             if (t >= DURATION) return true; // ability over
 
@@ -93,13 +93,13 @@ public final class CrimsonAbilities {
             }
             // demonic flame wings that trail behind the elytra-style flight
             if (t % 20 == 10) GlideFx.set(p, true); // refresh for players who started tracking mid-flight
-            if (t % 2 == 0) Fx.wings(w, ParticleTypes.FLAME, p.getPos().add(0, p.getHeight() * 0.5, 0), p.getRotationVector(), 1.15);
+            if (t % 2 == 0) Fx.wings(w, ParticleTypes.FLAME, p.getEntityPos().add(0, p.getHeight() * 0.5, 0), p.getRotationVector(), 1.15);
             return false;
         }
 
         private LivingEntity resolveTarget(ServerPlayerEntity p, ServerWorld w) {
             if (w.getEntity(targetId) instanceof LivingEntity le && Targeting.valid(p, le)) return le;
-            LivingEntity next = Targeting.nearest(p, p.getPos(), 24); // auto-track the next nearby entity
+            LivingEntity next = Targeting.nearest(p, p.getEntityPos(), 24); // auto-track the next nearby entity
             if (next != null) {
                 targetId = next.getUuid();
                 phase = Phase.RISE;
@@ -114,7 +114,7 @@ public final class CrimsonAbilities {
             double fl = flat.length();
             Vec3d hv = fl > 0.6 ? flat.multiply(Math.min(0.6, fl * 0.15) / fl) : Vec3d.ZERO;
             Compat.launch(p, new Vec3d(hv.x, p.getY() < goalY ? 1.15 : 0.0, hv.z));
-            Vec3d pos = p.getPos();
+            Vec3d pos = p.getEntityPos();
             Compat.particles(w, ParticleTypes.FIREWORK, pos, 6, 0.2, 0.2, 0.2, 0.05);
             Compat.particles(w, ParticleTypes.FLAME, pos, 5, 0.25, 0.1, 0.25, 0.02);
             Compat.particles(w, ParticleTypes.CRIMSON_SPORE, pos.add(0, -0.4, 0), 5, 0.3, 0.2, 0.3, 0.0);
@@ -132,29 +132,29 @@ public final class CrimsonAbilities {
                 if (missing) {
                     double a = r.nextDouble() * Math.PI * 2;
                     double d = 3.2 + r.nextDouble() * 0.8;
-                    aimPoint = target.getPos().add(Math.cos(a) * d, 0, Math.sin(a) * d);
+                    aimPoint = target.getEntityPos().add(Math.cos(a) * d, 0, Math.sin(a) * d);
                 }
-                diveStart = p.getPos();
+                diveStart = p.getEntityPos();
             }
-            Vec3d lock = (missing ? aimPoint : target.getPos()).add(0, 0.15, 0);
+            Vec3d lock = (missing ? aimPoint : target.getEntityPos()).add(0, 0.15, 0);
             Fx.ring(w, ParticleTypes.FLAME, lock, 2.2 - 0.5 * phaseTick, 14); // shrinking lock-on ring
-            Fx.implosion(w, ParticleTypes.FIREWORK, p.getPos().add(0, 1, 0), 1.8, 10, 3);
+            Fx.implosion(w, ParticleTypes.FIREWORK, p.getEntityPos().add(0, 1, 0), 1.8, 10, 3);
             if (phaseTick >= 3) {
                 phase = Phase.DIVE;
                 phaseTick = 0;
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 2.0f, 0.8f);  // rush-down whoosh
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_SHOOT, 1.4f, 1.2f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 2.0f, 0.8f);  // rush-down whoosh
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_SHOOT, 1.4f, 1.2f);
             }
         }
 
         private void dive(ServerPlayerEntity p, ServerWorld w, LivingEntity target) {
-            Vec3d aim = missing ? aimPoint.add(0, 0.2, 0) : target.getPos().add(0, target.getHeight() * 0.4, 0);
-            Vec3d pos = p.getPos();
+            Vec3d aim = missing ? aimPoint.add(0, 0.2, 0) : target.getEntityPos().add(0, target.getHeight() * 0.4, 0);
+            Vec3d pos = p.getEntityPos();
             Vec3d to = aim.subtract(pos);
             double dist = to.length();
             boolean arrived = dist < 2.6 || (phaseTick > 2 && p.isOnGround()) || phaseTick > 24;
             if (arrived) {
-                land(p, w, target, missing ? aim : target.getPos());
+                land(p, w, target, missing ? aim : target.getEntityPos());
                 phase = Phase.RISE;
                 phaseTick = 0;
                 return;
@@ -185,7 +185,7 @@ public final class CrimsonAbilities {
             float dmg = DAMAGE_RAMP[Math.min(hits, DAMAGE_RAMP.length - 1)];
             hits++;
             Combat.hit(p, target, dmg);
-            Vec3d mid = target.getPos().add(0, target.getHeight() * 0.4, 0);
+            Vec3d mid = target.getEntityPos().add(0, target.getHeight() * 0.4, 0);
             if (target.isAlive()) {
                 // horizontal direction comes from the dash direction, never from a 3D vector
                 Combat.knock(target, new Vec3d(p.getX(), target.getY(), p.getZ()), 1.3, 1.5, flatDir);
@@ -195,8 +195,8 @@ public final class CrimsonAbilities {
             Fx.burst(w, ParticleTypes.EXPLOSION, mid, 1, 0, 0);
             Fx.burst(w, ParticleTypes.FIREWORK, mid, 40, 0.6, 0.25);
             Fx.burst(w, ParticleTypes.CRIMSON_SPORE, mid, 30, 0.7, 0.15);
-            Fx.debris(w, below, target.getPos().add(0, 0.3, 0), 25, 0.8);
-            Wave.spawn(w, target.getPos().add(0, 0.2, 0), ParticleTypes.FLAME, 4.5, 5, 0);
+            Fx.debris(w, below, target.getEntityPos().add(0, 0.3, 0), 25, 0.8);
+            Wave.spawn(w, target.getEntityPos().add(0, 0.2, 0), ParticleTypes.FLAME, 4.5, 5, 0);
             Compat.sound(w, mid, SoundEvents.ITEM_MACE_SMASH_GROUND_HEAVY, 1.6f, 0.9f);
             Compat.sound(w, mid, SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 1.6f, 0.8f);
             Compat.sound(w, mid, SoundEvents.ENTITY_GENERIC_EXPLODE, 0.7f, 1.3f);
@@ -220,7 +220,7 @@ public final class CrimsonAbilities {
         LivingEntity target = Targeting.aimed(p, 30);
         Vec3d impact;
         if (target != null) {
-            impact = target.getPos();
+            impact = target.getEntityPos();
         } else {
             Vec3d look = p.getRotationVector();
             Vec3d flat = new Vec3d(look.x, 0, look.z);
@@ -255,13 +255,13 @@ public final class CrimsonAbilities {
                 Flags.F f = Flags.of(p);
                 f.untouchableUntil = Flags.tick + 120;
                 f.noFallUntil = Flags.tick + 200;
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_WITHER_SPAWN, 0.9f, 1.5f);
-                Compat.sound(w, p.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.2f, 0.6f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_WITHER_SPAWN, 0.9f, 1.5f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.2f, 0.6f);
             }
             if (targetId != null && w.getEntity(targetId) instanceof LivingEntity te && te.isAlive()) {
-                impact = te.getPos();
+                impact = te.getEntityPos();
             }
-            Vec3d pos = p.getPos();
+            Vec3d pos = p.getEntityPos();
 
             if (t < CHARGE_TICKS) { // charging: rise, hover, gather crimson energy
                 Compat.launch(p, new Vec3d(0, t < 8 ? 0.75 : 0.0, 0));
@@ -293,7 +293,7 @@ public final class CrimsonAbilities {
         private void slam(ServerPlayerEntity p, ServerWorld w, Vec3d at) {
             List<LivingEntity> hit = Targeting.nearby(p, at, RADIUS);
             for (LivingEntity e : hit) {
-                double d = e.getPos().distanceTo(at);
+                double d = e.getEntityPos().distanceTo(at);
                 float dmg = (float) (20.0 + 14.0 * (1.0 - Math.min(1.0, d / RADIUS)));
                 Combat.hit(p, e, dmg);
                 if (e.isAlive()) {

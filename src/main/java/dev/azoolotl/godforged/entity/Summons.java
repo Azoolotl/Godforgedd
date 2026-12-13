@@ -141,11 +141,11 @@ public final class Summons {
             if (added && !b.isRemoved()) {
                 track(b);
                 spawned++;
-                Fx.burst(w, ParticleTypes.SOUL_FIRE_FLAME, b.getPos().add(0, 1, 0), 25, 0.5, 0.08);
-                Fx.pillar(w, ParticleTypes.SOUL, b.getPos(), 3, 0.5);
+                Fx.burst(w, ParticleTypes.SOUL_FIRE_FLAME, b.getEntityPos().add(0, 1, 0), 25, 0.5, 0.08);
+                Fx.pillar(w, ParticleTypes.SOUL, b.getEntityPos(), 3, 0.5);
             } else {
                 GodForged.LOG.warn("Dominion: Piglin Brute failed to spawn at {} in {} (added={}, removed={})",
-                        b.getPos(), w.getRegistryKey().getValue(), added, b.isRemoved());
+                        b.getEntityPos(), w.getRegistryKey().getValue(), added, b.isRemoved());
             }
         }
         return spawned;
@@ -165,7 +165,7 @@ public final class Summons {
         tag(wd, owner.getUuid());
         boolean added = w.spawnEntity(wd);
         if (!added || wd.isRemoved()) {
-            GodForged.LOG.warn("Dominion: Warden failed to spawn at {} (added={}, removed={})", wd.getPos(), added, wd.isRemoved());
+            GodForged.LOG.warn("Dominion: Warden failed to spawn at {} (added={}, removed={})", wd.getEntityPos(), added, wd.isRemoved());
             return false;
         }
         track(wd);
@@ -226,7 +226,7 @@ public final class Summons {
                     Compat.setAttackTarget(m, pick);
                     continue;
                 }
-                double dist = m.distanceTo(owner);
+                double dist = m.getEntityPos().distanceTo(owner.getEntityPos());
                 if (dist > 40) {
                     Compat.teleport(m, owner.getX() + 1.5, owner.getY(), owner.getZ() + 1.5);
                 } else if (dist > 10) {
@@ -238,10 +238,10 @@ public final class Summons {
 
     private static LivingEntity pickTarget(ServerPlayerEntity owner, MobEntity m) {
         LivingEntity a = owner.getAttacker();
-        if (a != null && Targeting.valid(owner, a) && a.distanceTo(m) < 40) return a;
+        if (a != null && Targeting.valid(owner, a) && a.getEntityPos().distanceTo(m.getEntityPos()) < 40) return a;
         LivingEntity b = owner.getAttacking();
-        if (b != null && Targeting.valid(owner, b) && b.distanceTo(m) < 40) return b;
-        for (LivingEntity e : Targeting.nearby(owner, m.getPos(), 20)) {
+        if (b != null && Targeting.valid(owner, b) && b.getEntityPos().distanceTo(m.getEntityPos()) < 40) return b;
+        for (LivingEntity e : Targeting.nearby(owner, m.getEntityPos(), 20)) {
             if (e instanceof PlayerEntity || e instanceof HostileEntity || ownerOf(e) != null) return e;
         }
         return null;

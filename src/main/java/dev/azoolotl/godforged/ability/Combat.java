@@ -63,7 +63,7 @@ public final class Combat {
                                                 double minFraction, double horizontalKb, double verticalKb) {
         List<LivingEntity> hit = Targeting.nearby(owner, at, radius);
         for (LivingEntity e : hit) {
-            double d = e.getPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
+            double d = e.getEntityPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
             float dmg = (float) (maxDamage * (1.0 - (1.0 - minFraction) * Math.min(1.0, d / radius)));
             hit(owner, e, dmg);
             if (e.isAlive() && horizontalKb > 0) knock(e, at, horizontalKb, verticalKb, null);
@@ -79,7 +79,7 @@ public final class Combat {
                                            double horizontalKb, double verticalKb) {
         List<LivingEntity> hit = Targeting.nearby(owner, at, radius);
         for (LivingEntity e : hit) {
-            double d = e.getPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
+            double d = e.getEntityPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
             float dmg = (float) (maxDamage * (1.0 - 0.5 * Math.min(1.0, d / radius)));
             hit(owner, e, dmg);
             if (e.isAlive()) knock(e, at, horizontalKb, verticalKb, null);

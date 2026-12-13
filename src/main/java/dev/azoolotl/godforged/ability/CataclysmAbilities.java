@@ -32,7 +32,7 @@ public final class CataclysmAbilities {
     // ===================================================================== ORBITAL STRIKE CANNON
 
     public static boolean orbital(ServerPlayerEntity p) {
-        LivingEntity target = Targeting.nearest(p, p.getPos(), 40);
+        LivingEntity target = Targeting.nearest(p, p.getEntityPos(), 40);
         if (target == null) {
             Msg.bar(p, "No valid target within 40 blocks.");
             return false;
@@ -124,7 +124,7 @@ public final class CataclysmAbilities {
             detonated = true;
             int blocksLeft = Config.orbitalBlockCap;
             for (TntEntity tnt : bombs) {
-                Vec3d at = tnt.getPos();
+                Vec3d at = tnt.getEntityPos();
                 if (!tnt.isRemoved()) tnt.discard();
                 Combat.damageArea(p, at, TNT_RADIUS, TNT_DAMAGE, 0.15, 1.7, 1.0);
                 if (Config.cratersBreakBlocks && blocksLeft > 0) {
@@ -168,7 +168,7 @@ public final class CataclysmAbilities {
             Msg.bar(p, "No block within 96 blocks.");
             return false;
         }
-        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getPos()), false);
+        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getEntityPos()), false);
         return true;
     }
 
@@ -189,7 +189,7 @@ public final class CataclysmAbilities {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
                 Compat.sound(w, at, SoundEvents.BLOCK_BEACON_ACTIVATE, 2.5f, 0.5f);
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.5f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.5f);
                 Fx.burst(w, ParticleTypes.SONIC_BOOM, p.getEyePos().add(p.getRotationVector().multiply(1.5)), 1, 0, 0);
             }
             if (t < TRAIL_TICKS) {
@@ -211,7 +211,7 @@ public final class CataclysmAbilities {
             // 1) explosion + damage; entities are captured BEFORE the terrain disappears
             List<LivingEntity> hit = Targeting.nearby(p, at, RADIUS);
             for (LivingEntity e : hit) {
-                double d = e.getPos().distanceTo(at);
+                double d = e.getEntityPos().distanceTo(at);
                 Combat.hit(p, e, (float) (DAMAGE_CENTER - (DAMAGE_CENTER - DAMAGE_EDGE) * Math.min(1.0, d / RADIUS)));
                 if (e.isAlive()) Compat.ignite(e, 4);
             }
