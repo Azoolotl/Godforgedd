@@ -168,7 +168,7 @@ public final class CataclysmAbilities {
             Msg.bar(p, "No block within 96 blocks.");
             return false;
         }
-        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getEntityPos()), false);
+        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getPos()), false);
         return true;
     }
 

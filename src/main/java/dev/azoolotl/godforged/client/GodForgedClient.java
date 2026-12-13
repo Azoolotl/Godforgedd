@@ -81,7 +81,7 @@ public class GodForgedClient implements ClientModInitializer {
         Ability ability = gem.ability(slot);
         long remaining = ClientCooldowns.remaining(gem.id + ":" + slot, mc.world.getTime());
         if (remaining > 0) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f));
+            mc.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f));
             mc.player.sendMessage(Text.literal(ability.name() + " ready in " + ((remaining + 19) / 20) + "s")
                     .formatted(Formatting.RED), true);
             return;

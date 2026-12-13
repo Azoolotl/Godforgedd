@@ -194,7 +194,7 @@ public final class AzureVoidAbilities {
             if (t % 3 == 0 && tgt != null) Fx.ring(w, ParticleTypes.SOUL_FIRE_FLAME, tgt.getEntityPos().add(0, 0.1, 0), 1.6, 10);
 
             if (blocked || (tgt != null && next.distanceTo(aim) < 1.8) || t > 260) {
-                impact(p, w, blocked ? hit.getEntityPos() : next);
+                impact(p, w, blocked ? hit.getPos() : next);
                 return true;
             }
             pos = next;
