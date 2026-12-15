@@ -29,11 +29,12 @@ import net.minecraft.util.math.Vec3d;
  * AURA      n = entity id, t = duration ticks, a = radius (client animated)
  * SPHERE    a = radius, n = count (shell, drifting outward)
  * SLASH     (a,b,c) = direction * radius, n = points (crescent arc)
+ * BOLT      a = height of the bolt above the base point, b = jitter, n = segments (client draws a jagged strike)
  * </pre>
  */
 public final class Vfx {
     public static final byte BURST = 0, RING = 1, WAVE = 2, PILLAR = 3, LINE = 4, HELIX = 5,
-            IMPLOSION = 6, DEBRIS = 7, AURA = 8, SPHERE = 9, SLASH = 10;
+            IMPLOSION = 6, DEBRIS = 7, AURA = 8, SPHERE = 9, SLASH = 10, BOLT = 11;
 
     private Vfx() {}
 
@@ -87,6 +88,10 @@ public final class Vfx {
 
     public static void sphere(ServerWorld w, ParticleEffect e, Vec3d c, double radius, int count) {
         send(w, c, new VfxPayload(SPHERE, id(e), c.x, c.y, c.z, (float) radius, 0, 0, count, 0));
+    }
+
+    public static void bolt(ServerWorld w, ParticleEffect e, Vec3d base, double height, double jitter, int segments) {
+        send(w, base, new VfxPayload(BOLT, id(e), base.x, base.y, base.z, (float) height, (float) jitter, 0, segments, 0));
     }
 
     public static void slash(ServerWorld w, ParticleEffect e, Vec3d c, Vec3d dirTimesRadius, int points) {

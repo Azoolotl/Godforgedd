@@ -22,6 +22,8 @@ public final class Gems {
         reg(new VitalisGem());
         reg(new DominionGem());
         reg(new CataclysmGem());
+        reg(new TempestGem());
+        reg(new ChronosGem());
     }
 
     private Gems() {}
@@ -87,7 +89,7 @@ public final class Gems {
     public static void stripAll(ServerPlayerEntity p) {
         PlayerInventory inv = p.getInventory();
         for (int i = 0; i < inv.size(); i++) {
-            if (of(inv.getStack(i)) != null) inv.setStack(i, ItemStack.EMPTY);
+            if (of(inv.getStack(i)) != null && !inv.getStack(i).contains(dev.azoolotl.godforged.item.ModComponents.UNATTUNED)) inv.setStack(i, ItemStack.EMPTY);
         }
     }
 }

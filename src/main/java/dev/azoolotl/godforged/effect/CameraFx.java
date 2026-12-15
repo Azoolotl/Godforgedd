@@ -15,7 +15,7 @@ public final class CameraFx {
     public static void shake(ServerWorld w, Vec3d at, double radius, float intensity, int ticks, float fov) {
         if (!Config.cameraEffects) return;
         for (ServerPlayerEntity p : PlayerLookup.around(w, at, radius)) {
-            float scale = (float) (1.0 - p.getEntityPos().distanceTo(at) / radius);
+            float scale = (float) (1.0 - p.getPos().distanceTo(at) / radius);
             if (scale <= 0.05f) continue;
             ServerPlayNetworking.send(p, new CameraFxPayload(intensity * scale, fov * scale, ticks));
         }

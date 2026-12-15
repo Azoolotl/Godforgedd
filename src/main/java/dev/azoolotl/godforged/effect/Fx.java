@@ -46,6 +46,11 @@ public final class Fx {
         Vfx.sphere(w, p, c, radius, count);
     }
 
+    /** Jagged lightning strike from {@code height} blocks above {@code base} down to it (drawn client side). */
+    public static void bolt(ServerWorld w, ParticleEffect p, Vec3d base, double height) {
+        Vfx.bolt(w, p, base, height, 1.0, (int) Math.max(8, height * 1.4));
+    }
+
     /** Crescent slash arc facing {@code dir}. */
     public static void slash(ServerWorld w, ParticleEffect p, Vec3d c, Vec3d dir, double radius, int points) {
         Vfx.slash(w, p, c, dir.normalize().multiply(radius), points);

@@ -90,6 +90,7 @@ public final class VfxClient {
             case Vfx.IMPLOSION -> implosion(w, e, c, v.a(), scaled(v.n(), 120), Math.max(2, v.t()));
             case Vfx.SPHERE -> sphere(w, e, c, v.a(), scaled(v.n(), 160));
             case Vfx.SLASH -> slash(w, e, c, new Vec3d(v.a(), v.b(), v.c()), scaled(v.n(), 48));
+            case Vfx.BOLT -> bolt(w, e, c, v.a(), v.b(), v.n());
             case Vfx.AURA -> {
                 if (ClientSettings.auras) ANIMS.add(new AuraAnim(e, v.n(), Math.min(200, v.t()), v.a()));
             }
@@ -175,6 +176,20 @@ public final class VfxClient {
             double a = Math.toRadians(-70 + 140.0 * i / (n - 1));
             Vec3d p = c.add(d.multiply(Math.cos(a) * radius * 0.9)).add(up.multiply(Math.sin(a) * radius * 0.7));
             spawn(w, e, p.x, p.y, p.z, d.x * 0.12, 0.0, d.z * 0.12);
+        }
+    }
+
+    /** Jagged strike: a random walk that is pulled onto the impact point as it nears the ground. */
+    private static void bolt(ClientWorld w, ParticleEffect e, Vec3d base, double height, double jitter, int segments) {
+        int n = Math.max(6, scaled(segments, 80));
+        double wx = 0, wz = 0;
+        for (int k = 0; k <= n; k++) {
+            double fade = 1.0 - k / (double) n;
+            wx += sym() * jitter * 0.55;
+            wz += sym() * jitter * 0.55;
+            double x = base.x + wx * fade, z = base.z + wz * fade, y = base.y + height * fade;
+            spawn(w, e, x, y, z, 0, 0, 0);
+            if ((k & 1) == 0) spawn(w, ParticleTypes.END_ROD, x, y, z, 0, 0, 0);
         }
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 
-/** S2C: short camera emphasis. Purely cosmetic; clients can disable or scale it. fov &gt; 0 widens, &lt; 0 narrows. */
+/** S2C: short camera emphasis. Purely cosmetic; clients can disable or scale it. fov > 0 widens, < 0 narrows. */
 public record CameraFxPayload(float shake, float fov, int ticks) implements CustomPayload {
     public static final Id<CameraFxPayload> ID = new Id<>(GodForged.id("camera_fx"));
     public static final PacketCodec<RegistryByteBuf, CameraFxPayload> CODEC = PacketCodec.tuple(

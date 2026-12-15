@@ -1,15 +1,6 @@
 {
-  "required": true,
-  "minVersion": "0.8",
-  "package": "dev.azoolotl.godforged.mixin",
+  "required": true, "minVersion": "0.8", "package": "dev.azoolotl.godforged.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "EntityMixin",
-    "HostileEntityMixin",
-    "PiglinBruteBrainMixin",
-    "WardenEntityMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 0
-  }
+  "mixins": ["EntityMixin","HostileEntityMixin","LivingEntityMixin","MobEntityMixin","PiglinBruteBrainMixin","WardenEntityMixin"],
+  "injectors": {"defaultRequire": 0}
 }

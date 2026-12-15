@@ -38,22 +38,22 @@ public final class VitalisAbilities {
         GemData d = ModData.of(p);
         for (ServerPlayerEntity o : w.getPlayers()) {
             boolean ally = o == p || d.trusted.contains(o.getUuid());
-            if (ally && o.getEntityPos().squaredDistanceTo(p.getEntityPos()) <= 144 && o.isAlive()) {
+            if (ally && o.squaredDistanceTo(p) <= 144 && o.isAlive()) {
                 o.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 1, false, true, true));
                 if (o != p) { // allies get their own blessing beam so it is clear who was covered
-                    Fx.pillar(w, ParticleTypes.HAPPY_VILLAGER, o.getEntityPos(), 3, 0.5);
-                    Fx.burst(w, ParticleTypes.END_ROD, o.getEntityPos().add(0, 1, 0), 14, 0.5, 0.05);
+                    Fx.pillar(w, ParticleTypes.HAPPY_VILLAGER, o.getPos(), 3, 0.5);
+                    Fx.burst(w, ParticleTypes.END_ROD, o.getPos().add(0, 1, 0), 14, 0.5, 0.05);
                 }
             }
         }
-        for (LivingEntity e : Targeting.nearby(p, p.getEntityPos(), 8)) {
+        for (LivingEntity e : Targeting.nearby(p, p.getPos(), 8)) {
             if (e.getType().isIn(EntityTypeTags.UNDEAD)) {
                 Combat.magic(p, e, 14f);
-                Fx.burst(w, ParticleTypes.FLAME, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 14, 0.4, 0.05); // holy fire
-                Fx.burst(w, ParticleTypes.END_ROD, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 8, 0.4, 0.1);
+                Fx.burst(w, ParticleTypes.FLAME, e.getPos().add(0, e.getHeight() * 0.5, 0), 14, 0.4, 0.05); // holy fire
+                Fx.burst(w, ParticleTypes.END_ROD, e.getPos().add(0, e.getHeight() * 0.5, 0), 8, 0.4, 0.1);
             }
         }
-        Vec3d base = p.getEntityPos();
+        Vec3d base = p.getPos();
         Wave.spawn(w, base.add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 12, 10, 0);
         Wave.spawn(w, base.add(0, 0.3, 0), ParticleTypes.END_ROD, 8, 8, 2);
         Fx.pillar(w, ParticleTypes.END_ROD, base, 7, 0.45);                       // beam of life
@@ -87,14 +87,14 @@ public final class VitalisAbilities {
                 Flags.of(id).bastion = true; // damage -> healing handled in ModEvents (guarded vs recursion)
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, DURATION, 1, false, true, true));
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, DURATION, 2, false, true, true));
-                Compat.sound(w, p.getEntityPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.5f, 0.8f);
-                Wave.spawn(w, p.getEntityPos().add(0, 0.2, 0), ParticleTypes.END_ROD, 5, 6, 0);
-                Fx.sphere(w, ParticleTypes.END_ROD, p.getEntityPos().add(0, 1, 0), 1.6, 50); // shield dome forms
+                Compat.sound(w, p.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 1.5f, 0.8f);
+                Wave.spawn(w, p.getPos().add(0, 0.2, 0), ParticleTypes.END_ROD, 5, 6, 0);
+                Fx.sphere(w, ParticleTypes.END_ROD, p.getPos().add(0, 1, 0), 1.6, 50); // shield dome forms
             }
             // living shield: a ring of light orbiting at chest height, tilting as it turns
-            Vec3d c = p.getEntityPos().add(0, 1.0, 0);
+            Vec3d c = p.getPos().add(0, 1.0, 0);
             Fx.helix(w, ParticleTypes.END_ROD, c, new Vec3d(Math.sin(t * 0.05), 1, Math.cos(t * 0.05)), 1.3, t, 4);
-            if (t % 10 == 0) Wave.spawn(w, p.getEntityPos().add(0, 0.2, 0), ParticleTypes.HAPPY_VILLAGER, 2.2, 5, 0);
+            if (t % 10 == 0) Wave.spawn(w, p.getPos().add(0, 0.2, 0), ParticleTypes.HAPPY_VILLAGER, 2.2, 5, 0);
             if (t >= DURATION) {
                 finished = true;
                 return true;
@@ -109,9 +109,9 @@ public final class VitalisAbilities {
                 ServerWorld w = Compat.world(p);
                 p.heal(10f); // restore health at the end
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 1, false, true, true));
-                Wave.spawn(w, p.getEntityPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 6, 7, 0);
-                Fx.burst(w, ParticleTypes.END_ROD, p.getEntityPos().add(0, 1, 0), 30, 0.6, 0.15);
-                Compat.sound(w, p.getEntityPos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 1.2f, 1.4f);
+                Wave.spawn(w, p.getPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 6, 7, 0);
+                Fx.burst(w, ParticleTypes.END_ROD, p.getPos().add(0, 1, 0), 30, 0.6, 0.15);
+                Compat.sound(w, p.getPos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 1.2f, 1.4f);
             }
         }
     }

@@ -1,10 +1,14 @@
 package dev.azoolotl.godforged.event;
 
 import dev.azoolotl.godforged.ability.Flags;
+import dev.azoolotl.godforged.ability.ChronosAbilities;
 import dev.azoolotl.godforged.ability.Scheduler;
+import dev.azoolotl.godforged.ability.TempestAbilities;
+import dev.azoolotl.godforged.ability.TimeSlow;
 import dev.azoolotl.godforged.data.GemData;
 import dev.azoolotl.godforged.data.ModData;
 import dev.azoolotl.godforged.effect.CameraFx;
+import dev.azoolotl.godforged.entity.boss.Encounter;
 import dev.azoolotl.godforged.effect.Fx;
 import dev.azoolotl.godforged.effect.GemFx;
 import dev.azoolotl.godforged.effect.Wave;
@@ -16,6 +20,7 @@ import dev.azoolotl.godforged.network.ServerNetworking;
 import dev.azoolotl.godforged.util.Compat;
 import dev.azoolotl.godforged.util.Msg;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -23,6 +28,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.util.ActionResult;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -43,6 +49,11 @@ public final class ModEvents {
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(ModEvents::tick);
+        // Tempest passive: critical hits have a 20 % chance to call lightning (server side only)
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (player instanceof ServerPlayerEntity sp && entity instanceof LivingEntity target) TempestAbilities.onAttack(sp, target);
+            return ActionResult.PASS;
+        });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(ModEvents::allowDamage);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ModEvents::afterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(ModEvents::allowDeath);
@@ -53,16 +64,24 @@ public final class ModEvents {
             Gems.reissue(newPlayer);
             ServerNetworking.syncAll(newPlayer);
         });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ServerNetworking.syncAll(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ServerNetworking.syncAll(handler.player);
+            Encounter.onJoin(handler.player); // a player who logged out inside an arena that no longer exists is brought home
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             Scheduler.cancelFor(server, handler.player.getUuid()); // restores gravity, releases captured targets, ...
             Flags.clear(handler.player.getUuid());
+            ChronosAbilities.forget(handler.player.getUuid());
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Summons.track(entity));
         ServerEntityEvents.ENTITY_UNLOAD.register((entity, world) -> Summons.untrack(entity));
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
                 Scheduler.cancelFor(destination.getServer(), player.getUuid()));
-        ServerLifecycleEvents.SERVER_STOPPING.register(Scheduler::cancelAll);
+        ServerLifecycleEvents.SERVER_STARTED.register(Encounter::recover);   // sweeps an arena left by a crash
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            Encounter.shutdown(server);                                      // return players, remove the arena
+            Scheduler.cancelAll(server);
+        });
     }
 
     // ------------------------------------------------------------------ tick + passives
@@ -71,6 +90,9 @@ public final class ModEvents {
         Flags.tick++;
         Scheduler.tick(server);
         Summons.tick(server);
+        Encounter.tick(server);
+        if (Flags.tick % 4 == 0) ChronosAbilities.record(server);
+        if (Flags.tick % 40 == 0) TimeSlow.cleanup();
         if (Flags.tick % 20 == 0) passives(server);
     }
 
@@ -157,12 +179,12 @@ public final class ModEvents {
         f.noFallUntil = Flags.tick + RESURRECT_INVULN_TICKS + 40;
         Compat.resetFall(p);
         var w = Compat.world(p);
-        Fx.burst(w, ParticleTypes.TOTEM_OF_UNDYING, p.getEntityPos().add(0, 1, 0), 60, 0.6, 0.5);
-        Fx.pillar(w, ParticleTypes.END_ROD, p.getEntityPos(), 8, 0.4);
-        Wave.spawn(w, p.getEntityPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 9, 9, 0);
-        Wave.spawn(w, p.getEntityPos().add(0, 0.3, 0), ParticleTypes.END_ROD, 6, 7, 2);
-        CameraFx.shake(w, p.getEntityPos(), 24, 0.6f, 8, 0.05f);
-        Compat.sound(w, p.getEntityPos(), SoundEvents.ITEM_TOTEM_USE, 1.5f, 1.0f);
+        Fx.burst(w, ParticleTypes.TOTEM_OF_UNDYING, p.getPos().add(0, 1, 0), 60, 0.6, 0.5);
+        Fx.pillar(w, ParticleTypes.END_ROD, p.getPos(), 8, 0.4);
+        Wave.spawn(w, p.getPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 9, 9, 0);
+        Wave.spawn(w, p.getPos().add(0, 0.3, 0), ParticleTypes.END_ROD, 6, 7, 2);
+        CameraFx.shake(w, p.getPos(), 24, 0.6f, 8, 0.05f);
+        Compat.sound(w, p.getPos(), SoundEvents.ITEM_TOTEM_USE, 1.5f, 1.0f);
         Msg.chat(p, "Vitalis pulls you back from death. Recharging for 5 minutes.");
     }
 }

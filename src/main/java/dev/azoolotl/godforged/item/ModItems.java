@@ -19,6 +19,7 @@ import java.util.Map;
 
 public final class ModItems {
     public static final Map<String, GemItem> GEMS = new LinkedHashMap<>();
+    public static Item FORGEMASTERS_CORE;
 
     private ModItems() {}
 
@@ -35,6 +36,13 @@ public final class ModItems {
             Registry.register(Registries.ITEM, key, item);
             GEMS.put(g.id, item);
         }
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> GEMS.values().forEach(entries::add));
+        RegistryKey<Item> coreKey = RegistryKey.of(RegistryKeys.ITEM, GodForged.id("forgemasters_core"));
+        FORGEMASTERS_CORE = Registry.register(Registries.ITEM, coreKey, new Item(new Item.Settings()
+                .registryKey(coreKey).maxCount(16).rarity(Rarity.EPIC)
+                .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
+            GEMS.values().forEach(entries::add);
+            entries.add(FORGEMASTERS_CORE);
+        });
     }
 }

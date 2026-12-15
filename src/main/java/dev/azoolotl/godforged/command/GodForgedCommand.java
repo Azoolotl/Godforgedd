@@ -12,6 +12,7 @@ import dev.azoolotl.godforged.data.Config;
 import dev.azoolotl.godforged.data.GemData;
 import dev.azoolotl.godforged.data.ModData;
 import dev.azoolotl.godforged.entity.Summons;
+import dev.azoolotl.godforged.entity.boss.Encounter;
 import dev.azoolotl.godforged.gem.Ability;
 import dev.azoolotl.godforged.gem.Gem;
 import dev.azoolotl.godforged.gem.Gems;
@@ -63,6 +64,11 @@ public final class GodForgedCommand {
                 .then(literal("summons").requires(Compat::isAdmin)
                         .then(literal("remove")
                                 .then(argument("player", EntityArgumentType.player()).executes(GodForgedCommand::removeSummons))))
+                .then(literal("boss").requires(Compat::isAdmin)
+                        .then(literal("summon").then(literal("forgemaster").executes(GodForgedCommand::bossSummon)))
+                        .then(literal("despawn").executes(GodForgedCommand::bossDespawn))
+                        .then(literal("status").executes(GodForgedCommand::bossStatus))
+                        .then(literal("reset").executes(GodForgedCommand::bossReset)))
                 .then(literal("trust")
                         .then(literal("add").then(argument("player", EntityArgumentType.player()).executes(GodForgedCommand::trustAdd)))
                         .then(literal("remove").then(argument("player", EntityArgumentType.player()).executes(GodForgedCommand::trustRemove)))
@@ -155,6 +161,39 @@ public final class GodForgedCommand {
         int n = Summons.removeAll(t.getUuid());
         c.getSource().sendFeedback(() -> Text.literal("Removed " + n + " summon(s) of " + t.getName().getString()), true);
         return n;
+    }
+
+    // ---- The First Forgemaster ----
+
+    private static int bossSummon(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+        ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+        String error = Encounter.summon(Compat.world(p), p.getPos(), p);
+        if (error != null) throw new SimpleCommandExceptionType(Text.literal(error)).create();
+        c.getSource().sendFeedback(() -> Text.literal("The Origin Forge is forming above " + p.getName().getString() + ". Challengers within 20 blocks will be carried up."), true);
+        return 1;
+    }
+
+    private static int bossDespawn(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
+        Encounter e = Encounter.current();
+        if (e == null) throw new SimpleCommandExceptionType(Text.literal("There is no Forgemaster encounter.")).create();
+        e.abort("The Forgemaster has been dismissed.");
+        c.getSource().sendFeedback(() -> Text.literal("Forgemaster dismissed. Players are being returned and the arena is being removed."), true);
+        return 1;
+    }
+
+    private static int bossStatus(CommandContext<ServerCommandSource> c) {
+        Encounter e = Encounter.current();
+        String msg = e == null ? "No Forgemaster encounter is active." : e.status();
+        c.getSource().sendFeedback(() -> Text.literal(msg), false);
+        return 1;
+    }
+
+    private static int bossReset(CommandContext<ServerCommandSource> c) {
+        Encounter e = Encounter.current();
+        if (e != null) e.abort("The encounter was reset by an administrator.");
+        else Encounter.recover(c.getSource().getServer()); // also sweeps any arena left over from a crash
+        c.getSource().sendFeedback(() -> Text.literal("Forgemaster encounter reset."), true);
+        return 1;
     }
 
     // ---- trust list (self-service) ----

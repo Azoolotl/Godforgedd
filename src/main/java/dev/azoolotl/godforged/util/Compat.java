@@ -17,8 +17,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.command.permission.Permission;
-import net.minecraft.command.permission.PermissionLevel;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -42,7 +40,7 @@ public final class Compat {
 
     /** Permission check for admin commands (op level 2). */
     public static boolean isAdmin(ServerCommandSource source) {
-        return source.getPermissions().hasPermission(new Permission.Level(PermissionLevel.fromLevel(2)));
+        return source.hasPermissionLevel(2);
     }
 
     public static void teleport(Entity e, double x, double y, double z) {
@@ -53,6 +51,10 @@ public final class Compat {
         }
     }
 
+    public static void teleportFacing(ServerPlayerEntity p, double x, double y, double z, float yaw, float pitch) {
+        p.networkHandler.requestTeleport(x, y, z, yaw, pitch);
+    }
+
     public static void resetFall(Entity e) {
         e.fallDistance = 0;
     }
@@ -60,7 +62,7 @@ public final class Compat {
     /** Applies a velocity server-side and makes sure clients (and the player itself) receive it. */
     public static void launch(Entity e, Vec3d v) {
         e.setVelocity(v);
-        e.velocityDirty = true;
+        e.velocityModified = true;
         resetFall(e);
         if (e instanceof ServerPlayerEntity p) {
             p.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(p));

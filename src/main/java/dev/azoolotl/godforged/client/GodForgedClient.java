@@ -9,7 +9,12 @@ import dev.azoolotl.godforged.network.CameraFxPayload;
 import dev.azoolotl.godforged.network.CooldownPayload;
 import dev.azoolotl.godforged.network.GlidePayload;
 import dev.azoolotl.godforged.network.VfxPayload;
+import dev.azoolotl.godforged.client.boss.ForgemasterModel;
+import dev.azoolotl.godforged.client.boss.ForgemasterRenderer;
+import dev.azoolotl.godforged.entity.ModEntities;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -32,6 +37,8 @@ public class GodForgedClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientSettings.load();
+        EntityModelLayerRegistry.registerModelLayer(ForgemasterModel.LAYER, ForgemasterModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.FORGEMASTER, ForgemasterRenderer::new);
         ClientCommands.register();
 
         ability1 = KeyBindingHelper.registerKeyBinding(
@@ -69,7 +76,7 @@ public class GodForgedClient implements ClientModInitializer {
             Gem gem = Gems.get(key.substring(0, colon));
             if (gem == null || !Gems.carries(mc.player, gem.id)) continue;
             int slot = "2".equals(key.substring(colon + 1)) ? 2 : 1;
-            mc.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f + 0.3f * slot, 0.7f));
+            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f + 0.3f * slot, 0.7f));
             mc.player.sendMessage(Text.literal(gem.ability(slot).name() + " ready").formatted(Formatting.GREEN), true);
         }
     }
@@ -81,7 +88,7 @@ public class GodForgedClient implements ClientModInitializer {
         Ability ability = gem.ability(slot);
         long remaining = ClientCooldowns.remaining(gem.id + ":" + slot, mc.world.getTime());
         if (remaining > 0) {
-            mc.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f));
+            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f));
             mc.player.sendMessage(Text.literal(ability.name() + " ready in " + ((remaining + 19) / 20) + "s")
                     .formatted(Formatting.RED), true);
             return;

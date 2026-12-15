@@ -26,9 +26,9 @@ public final class Combat {
     }
 
     /**
-     * Launches {@code target} away from {@code from}. The horizontal direction is computed on the XZ plane
+     * Launches {@u007b@code target} away from {@u007b@code from}. The horizontal direction is computed on the XZ plane
      * only, independently from the vertical component, so an attacker directly above or below the
-     * target still produces a real launch. If the horizontal offset is ~0, {@code fallbackDir} (or a
+     * target still produces a real launch. If the horizontal offset is ~0, {@u007b@code fallbackDir} (or a
      * deterministic per-entity direction) is used instead.
      */
     public static void knock(Entity target, Vec3d from, double horizontal, double vertical, Vec3d fallbackDir) {
@@ -56,14 +56,14 @@ public final class Combat {
     }
 
     /**
-     * Area damage with linear falloff from {@code maxDamage} at the centre down to
-     * {@code maxDamage * minFraction} at the edge. No sounds/particles (caller decides), knockback optional.
+     * Area damage with linear falloff from {@u007b@code maxDamage} at the centre down to
+     * {@u007b@code maxDamage * minFraction} at the edge. No sounds/particles (caller decides), knockback optional.
      */
     public static List<LivingEntity> damageArea(ServerPlayerEntity owner, Vec3d at, double radius, float maxDamage,
                                                 double minFraction, double horizontalKb, double verticalKb) {
         List<LivingEntity> hit = Targeting.nearby(owner, at, radius);
         for (LivingEntity e : hit) {
-            double d = e.getEntityPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
+            double d = e.getPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
             float dmg = (float) (maxDamage * (1.0 - (1.0 - minFraction) * Math.min(1.0, d / radius)));
             hit(owner, e, dmg);
             if (e.isAlive() && horizontalKb > 0) knock(e, at, horizontalKb, verticalKb, null);
@@ -79,7 +79,7 @@ public final class Combat {
                                            double horizontalKb, double verticalKb) {
         List<LivingEntity> hit = Targeting.nearby(owner, at, radius);
         for (LivingEntity e : hit) {
-            double d = e.getEntityPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
+            double d = e.getPos().add(0, e.getHeight() * 0.5, 0).distanceTo(at);
             float dmg = (float) (maxDamage * (1.0 - 0.5 * Math.min(1.0, d / radius)));
             hit(owner, e, dmg);
             if (e.isAlive()) knock(e, at, horizontalKb, verticalKb, null);

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "godforged:forgemasters_core",
+    "minecraft:emerald_block"
+  ],
+  "result": {
+    "id": "godforged:vitalis",
+    "count": 1,
+    "components": {
+      "godforged:unattuned": true
+    }
+  }
+}

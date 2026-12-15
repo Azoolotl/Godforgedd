@@ -5,6 +5,8 @@ import dev.azoolotl.godforged.data.Config;
 import dev.azoolotl.godforged.data.ModData;
 import dev.azoolotl.godforged.event.ModEvents;
 import dev.azoolotl.godforged.gem.Gems;
+import dev.azoolotl.godforged.entity.ModEntities;
+import dev.azoolotl.godforged.item.ModComponents;
 import dev.azoolotl.godforged.item.ModItems;
 import dev.azoolotl.godforged.network.ServerNetworking;
 import net.fabricmc.api.ModInitializer;
@@ -25,6 +27,8 @@ public class GodForged implements ModInitializer {
     public void onInitialize() {
         Config.load();
         ModData.init();
+        ModComponents.init();
+        ModEntities.register();
         ModItems.register();
         ServerNetworking.register();
         GodForgedCommand.register();

@@ -33,7 +33,7 @@ import java.util.*;
 
 /**
  * Dominion summons. Ownership is stored as a persistent entity command tag
- * ("godforged_owner:&lt;uuid&gt;"), so it survives chunk unloads and server restarts.
+ * ("godforged_owner:<uuid>"), so it survives chunk unloads and server restarts.
  */
 public final class Summons {
     private static final String PREFIX = "godforged_owner:";
@@ -141,11 +141,11 @@ public final class Summons {
             if (added && !b.isRemoved()) {
                 track(b);
                 spawned++;
-                Fx.burst(w, ParticleTypes.SOUL_FIRE_FLAME, b.getEntityPos().add(0, 1, 0), 25, 0.5, 0.08);
-                Fx.pillar(w, ParticleTypes.SOUL, b.getEntityPos(), 3, 0.5);
+                Fx.burst(w, ParticleTypes.SOUL_FIRE_FLAME, b.getPos().add(0, 1, 0), 25, 0.5, 0.08);
+                Fx.pillar(w, ParticleTypes.SOUL, b.getPos(), 3, 0.5);
             } else {
                 GodForged.LOG.warn("Dominion: Piglin Brute failed to spawn at {} in {} (added={}, removed={})",
-                        b.getEntityPos(), w.getRegistryKey().getValue(), added, b.isRemoved());
+                        b.getPos(), w.getRegistryKey().getValue(), added, b.isRemoved());
             }
         }
         return spawned;
@@ -165,7 +165,7 @@ public final class Summons {
         tag(wd, owner.getUuid());
         boolean added = w.spawnEntity(wd);
         if (!added || wd.isRemoved()) {
-            GodForged.LOG.warn("Dominion: Warden failed to spawn at {} (added={}, removed={})", wd.getEntityPos(), added, wd.isRemoved());
+            GodForged.LOG.warn("Dominion: Warden failed to spawn at {} (added={}, removed={})", wd.getPos(), added, wd.isRemoved());
             return false;
         }
         track(wd);
@@ -220,28 +220,51 @@ public final class Summons {
             ServerPlayerEntity owner = ownerId == null ? null : server.getPlayerManager().getPlayer(ownerId);
             if (owner == null || owner.getEntityWorld() != m.getEntityWorld()) continue;
 
-            if (cur == null) {
-                LivingEntity pick = pickTarget(owner, m);
-                if (pick != null) {
-                    Compat.setAttackTarget(m, pick);
-                    continue;
-                }
-                double dist = m.getEntityPos().distanceTo(owner.getEntityPos());
-                if (dist > 40) {
-                    Compat.teleport(m, owner.getX() + 1.5, owner.getY(), owner.getZ() + 1.5);
-                } else if (dist > 10) {
-                    m.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(owner, 1.2f, 4));
-                }
+            // Defend the owner first: whoever hurt them (or whom they are fighting) takes priority over anything else.
+            LivingEntity defend = owner.getAttacker();
+            if (defend != null && defend != cur && Targeting.valid(owner, defend) && defend.distanceTo(m) < 40) {
+                assignTarget(m, defend);
+                continue;
+            }
+            if (cur != null) {
+                if (m instanceof PiglinBruteEntity) rememberAnger(m, cur); // keep the brute's own AI in agreement
+                continue;
+            }
+            LivingEntity pick = pickTarget(owner, m);
+            if (pick != null) {
+                assignTarget(m, pick);
+                continue;
+            }
+            double dist = m.distanceTo(owner);
+            if (dist > 40) {
+                Compat.teleport(m, owner.getX() + 1.5, owner.getY(), owner.getZ() + 1.5);
+            } else if (dist > 8) {
+                m.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(owner, 1.25f, 3));
             }
         }
     }
 
+    /**
+     * A Piglin Brute's fight task forgets any ATTACK_TARGET that its own target logic (PiglinBruteBrain#getTarget)
+     * does not return, and that logic only knows ANGRY_AT, the nearest visible player and its nemesis. Setting
+     * ATTACK_TARGET alone therefore never worked: the brain dropped it on the next tick, so the summoned brutes
+     * stood around. ANGRY_AT is the memory that logic reads first, so we set that as well.
+     */
+    private static void assignTarget(MobEntity m, LivingEntity target) {
+        Compat.setAttackTarget(m, target);
+        if (m instanceof PiglinBruteEntity) rememberAnger(m, target);
+    }
+
+    private static void rememberAnger(MobEntity m, LivingEntity target) {
+        m.getBrain().remember(MemoryModuleType.ANGRY_AT, target.getUuid(), 600L);
+    }
+
     private static LivingEntity pickTarget(ServerPlayerEntity owner, MobEntity m) {
         LivingEntity a = owner.getAttacker();
-        if (a != null && Targeting.valid(owner, a) && a.getEntityPos().distanceTo(m.getEntityPos()) < 40) return a;
+        if (a != null && Targeting.valid(owner, a) && a.distanceTo(m) < 40) return a;
         LivingEntity b = owner.getAttacking();
-        if (b != null && Targeting.valid(owner, b) && b.getEntityPos().distanceTo(m.getEntityPos()) < 40) return b;
-        for (LivingEntity e : Targeting.nearby(owner, m.getEntityPos(), 20)) {
+        if (b != null && Targeting.valid(owner, b) && b.distanceTo(m) < 40) return b;
+        for (LivingEntity e : Targeting.nearby(owner, m.getPos(), 20)) {
             if (e instanceof PlayerEntity || e instanceof HostileEntity || ownerOf(e) != null) return e;
         }
         return null;

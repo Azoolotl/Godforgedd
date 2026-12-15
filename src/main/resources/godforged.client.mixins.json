@@ -1,13 +1,4 @@
 {
-  "required": false,
-  "minVersion": "0.8",
-  "package": "dev.azoolotl.godforged.mixin.client",
-  "compatibilityLevel": "JAVA_21",
-  "client": [
-    "CameraMixin",
-    "GameRendererMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 0
-  }
+  "required": false, "minVersion": "0.8", "package": "dev.azoolotl.godforged.mixin.client",
+  "compatibilityLevel": "JAVA_21", "client": ["CameraMixin", "GameRendererMixin"], "injectors": {"defaultRequire": 0}
 }
